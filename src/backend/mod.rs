@@ -44,7 +44,8 @@ pub struct Mapping {
 /// # Safety
 ///
 /// Implementations must uphold:
-/// * `map` returns a region of at least `size` bytes, aligned to `alignment` when it is non-zero, that reads
+/// * `map` returns a region of at least `size` bytes, aligned to [`page_size`](Self::page_size) and to `alignment`
+///   when it is non-zero, that reads
 ///   as zero and is not used by anything else until passed to `unmap`.
 /// * If [`commit_on_demand`](Self::commit_on_demand) returns `false`, the mapped region is immediately readable
 ///   and writable, and `commit`/`decommit` are never called. If it returns `true`, the allocator calls `commit`
@@ -56,7 +57,7 @@ pub unsafe trait MemoryBackend: Sync {
     /// Granularity of `map`, `commit` and `decommit`: a power of two. Sizes passed to `map` are multiples of it.
     fn page_size(&self) -> usize;
 
-    /// Map `size` bytes of memory aligned to `alignment` (zero or [`SPAN_SIZE`](crate::SPAN_SIZE)).
+    /// Map `size` bytes of memory aligned to `page_size()` and to `alignment` (zero or [`SPAN_SIZE`](crate::SPAN_SIZE)).
     /// Returns `None` when out of memory.
     ///
     /// # Safety

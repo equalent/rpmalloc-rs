@@ -54,6 +54,8 @@ unsafe impl MemoryBackend for CountingBackend {
     }
 
     unsafe fn map(&self, size: usize, alignment: usize) -> Option<Mapping> {
+        // Mappings must be aligned to at least the page size, which here may be larger than the OS page size
+        let alignment = alignment.max(self.page_size());
         let mapped_size = size + alignment;
         let base = mmap(
             std::ptr::null_mut(),
@@ -66,11 +68,7 @@ unsafe impl MemoryBackend for CountingBackend {
         if base as isize == -1 {
             return None;
         }
-        let offset = if alignment == 0 {
-            0
-        } else {
-            (alignment - (base as usize & (alignment - 1))) & (alignment - 1)
-        };
+        let offset = (alignment - (base as usize & (alignment - 1))) & (alignment - 1);
         self.maps.fetch_add(1, Ordering::Relaxed);
         self.mapped_bytes.fetch_add(mapped_size, Ordering::Relaxed);
         Some(Mapping {

@@ -25,3 +25,7 @@ windows-sys = { version = "0.59", optional = true, features = ["Win32_System_Mem
 
 [profile.test]
 opt-level = 1
+
+[[example]]
+name = "bench"
+required-features = ["os", "std"]
