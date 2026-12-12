@@ -1,0 +1,27 @@
+[package]
+name = "rpmalloc-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "A no_std Rust port of rpmalloc, a lock free thread caching memory allocator, with pluggable memory backends"
+license = "MIT OR Unlicense"
+keywords = ["allocator", "malloc", "no_std", "rpmalloc"]
+categories = ["memory-management", "no-std"]
+
+[features]
+default = ["os", "std"]
+# Memory backends for the host OS (each only compiles in on its own target family)
+os = ["unix", "windows"]
+unix = ["dep:libc"]
+windows = ["dep:windows-sys"]
+# Per-thread heaps bound through std thread locals (StdThreadBinding)
+std = []
+
+[target.'cfg(unix)'.dependencies]
+libc = { version = "0.2", optional = true, default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", optional = true, features = ["Win32_System_Memory", "Win32_System_SystemInformation"] }
+
+[profile.test]
+opt-level = 1
