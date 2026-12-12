@@ -5,6 +5,7 @@ edition = "2021"
 rust-version = "1.70"
 description = "A no_std Rust port of rpmalloc, a lock free thread caching memory allocator, with pluggable memory backends"
 license = "MIT OR Unlicense"
+repository = "https://github.com/equalent/rpmalloc-rs"
 keywords = ["allocator", "malloc", "no_std", "rpmalloc"]
 categories = ["memory-management", "no-std"]
 
